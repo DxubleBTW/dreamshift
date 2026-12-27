@@ -40,6 +40,12 @@ test('routePrompt and earlyPrompt: a cut never leaves half an emoji', async () =
   }
 });
 
+test('wantsOpus: a no or a why before the words is not an ask (#6261)', () => {
+  for (const t of ["please don't use opus here", 'never switch to opus', 'no need to use the strong model', 'I would not use Opus for this', 'why did you use opus?']) assert.ok(!wantsOpus(t), t);
+  for (const t of ["I don't like this answer, use opus", "I don't mind the cost so use opus", "don't guess, please use opus", "I don't like it but use opus"]) assert.ok(wantsOpus(t), t);
+  assert.equal(upgradeReason({ pick: 'sonnet' } as never, { personText: 'never switch to opus' }), null);
+});
+
 test('wantsOpus: the person asks for Opus', () => {
   for (const t of ['use opus', 'Please switch to Opus for this.', 'nimm Opus', 'try claude opus', 'Opus!']) assert.ok(wantsOpus(t), t);
   for (const t of ['Opus 5.5 is expensive, right?', 'the magnum opus of CSS', 'use sonnet']) assert.ok(!wantsOpus(t), t);

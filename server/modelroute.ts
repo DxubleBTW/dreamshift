@@ -270,7 +270,16 @@ export type RouteLogRow = { at: number; task: string; owner?: string | null; eve
 
 /** The person asks for the strong model in a message ("use opus", "use strong model", "switch to strong", "nimm Opus"). */
 export function wantsOpus(text: string): boolean {
-  return /\b(use|switch to|move to|go to|take|try|nimm|nutze|wechsel(?:e)? (?:zu|auf))\s+(?:the\s+)?(?:(claude\s+)?opus|strong(?:\s+model)?)\b/i.test(text) || /^\s*opus[.!]?\s*$/i.test(text);
+  if (/^\s*opus[.!]?\s*$/i.test(text)) return true;
+  const ask = /\b(use|switch to|move to|go to|take|try|nimm|nutze|wechsel(?:e)? (?:zu|auf))\s+(?:the\s+)?(?:(claude\s+)?opus|strong(?:\s+model)?)\b/gi;
+  for (const m of text.matchAll(ask)) {
+    // A no or a why in the same clause before the words ("don't use opus", "why did you use opus?") is not an ask; a
+    // comma, so, but, and, then, instead or please starts a new clause ("I don't like this, use opus").
+    const before = text.slice(0, m.index);
+    const clause = before.slice(Math.max(...[...before.matchAll(/[,;.!?\n]|\b(?:so|but|and|then|instead|please)\b/gi)].map((b) => b.index! + b[0].length), 0));
+    if (!/\b(?:not|never|no need|nicht|kein\w*|nie|why|warum|wieso|without)\b|n['\u2019]t\b/i.test(clause)) return true;
+  }
+  return false;
 }
 
 /** Turn errors in a row after which a Sonnet task moves up to Opus. */
