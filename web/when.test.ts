@@ -465,3 +465,14 @@ test('"at 17h" and "um 17h" are the time 17:00, "17h" and "in 17h" stay a durati
   assert.equal(parseWhen('at 17h tomorrow', now), new Date(2026, 6, 16, 17, 0).getTime());
   for (const s of ['17h', 'in 17h']) assert.equal(parseWhen(s, now), now + 17 * 3600_000, s);
 });
+
+test('parseWhen: German "früh" and "einer/einem" read like the dialog\'s own rows (#6098)', () => {
+  const NOW = new Date(2026, 10, 20, 12, 8).getTime();
+  const at = (y: number, m: number, dd: number, h: number, mi = 0) => new Date(y, m, dd, h, mi).getTime();
+  assert.equal(parseWhen('dienstag früh', NOW), at(2026, 10, 24, 9));
+  assert.equal(parseWhen('morgen früh', NOW), at(2026, 10, 21, 9));
+  assert.equal(parseWhen('in einer stunde', NOW), at(2026, 10, 20, 13, 8));
+  assert.equal(parseWhen('in einer woche', NOW), parseWhen('in 1 woche', NOW));
+  assert.equal(parseWhen('in einem monat', NOW), parseWhen('in 1 monat', NOW));
+  assert.notEqual(parseWhen('in einer woche', NOW), null);
+});

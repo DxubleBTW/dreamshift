@@ -25,9 +25,9 @@ const MONTHS: [RegExp, number][] = [
   [/^nov(ember)?$/, 10],
   [/^(dec(ember)?|dez(ember)?)$/, 11],
 ];
-export const NUMBERS: Record<string, number> = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, couple: 2, few: 3 };
+export const NUMBERS: Record<string, number> = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, couple: 2, few: 3, ein: 1, eine: 1, einer: 1, einem: 1, einen: 1 };
 const PARTS: Record<string, [number, number]> = {
-  morning: [9, 0], morgens: [9, 0], noon: [12, 0], mittag: [12, 0], lunch: [12, 0], afternoon: [14, 0], nachmittag: [14, 0],
+  morning: [9, 0], morgens: [9, 0], früh: [9, 0], frueh: [9, 0], noon: [12, 0], mittag: [12, 0], lunch: [12, 0], afternoon: [14, 0], nachmittag: [14, 0],
   evening: [18, 0], eod: [18, 0], abend: [18, 0], abends: [18, 0], tonight: [18, 0], night: [20, 0],
   // Midnight ends the day it names, like "tonight at 12": hour 24 is 0:00 of the next day.
   midnight: [24, 0], mitternacht: [24, 0],
@@ -151,7 +151,7 @@ const unitNames = new Map<string, Unit>();
 for (const unit of REL_UNITS) for (const alias of unit.aliases) unitNames.set(alias, unit.one);
 const aliases = [...unitNames.keys()].sort((a, b) => b.length - a.length).join('|');
 const decimalComma = new RegExp(String.raw`(\d),(\d+)(?=\s*(?:${aliases})\b)`, 'g');
-const quantity = new RegExp(String.raw`^(?:in )?(?:a (?=couple |few ))?(\d+(?:\.\d+)?|${Object.keys(NUMBERS).join('|')})(?: of)? ?(${aliases})(?= |$)`);
+const quantity = new RegExp(String.raw`^(?:in )?(?:a (?=couple |few ))?(\d+(?:\.\d+)?|(?:${Object.keys(NUMBERS).join('|')})(?= ))(?: of)? ?(${aliases})(?= |$)`);
 const unitAliases = (one: Unit) => REL_UNITS.find((u) => u.one === one)!.aliases.join('|');
 // "1h 30m", "2 hours and 20 minutes", "an hour and a half"
 const hoursAndMinutes = new RegExp(String.raw`^(\d+|an|one) ?(?:${unitAliases('hour')})(?: and a (half)|(?: and)? ?(\d+) ?(?:${unitAliases('minute')}))$`);
